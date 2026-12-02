@@ -101,6 +101,21 @@ describe("auditDocument", () => {
 		);
 	});
 
+	it("renders zero for a dated stamp edited out of order, not a fake 23h rollover", () => {
+		const doc = [
+			"- [2026-09-07 - 09:00:00 (00:00:00)] a",
+			"- [2026-09-07 - 08:00:00 (23:00:00)] b written before a",
+			"- [2026-09-07 - 08:30:00] c",
+		].join("\n");
+		expect(applyReplacements(doc, auditDocument(doc, grammar).replacements)).toBe(
+			[
+				"- [2026-09-07 - 09:00:00 (00:00:00)] a",
+				"- [2026-09-07 - 08:00:00 (00:00:00)] b written before a",
+				"- [2026-09-07 - 08:30:00 (00:30:00)] c",
+			].join("\n"),
+		);
+	});
+
 	it("counts unparseable lines as skipped rather than failing", () => {
 		const doc = "- [not a stamp] x\n- [2026-09-07 - 09:00:00] y";
 		const result = auditDocument(doc, grammar);

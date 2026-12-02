@@ -712,7 +712,7 @@ function elapsedMsBetween(previous, current, compiled, useUTC) {
     return null;
   }
   let delta = compiled.hasDate ? after.valueOf() - before.valueOf() : timeOfDayMs(after.hour(), after.minute(), after.second(), after.millisecond()) - timeOfDayMs(before.hour(), before.minute(), before.second(), before.millisecond());
-  if (delta < 0) {
+  if (delta < 0 && !compiled.hasDate) {
     delta += MS_PER_DAY;
   }
   if (delta < 0 || !Number.isFinite(delta)) {
@@ -1011,6 +1011,31 @@ var DEFAULT_SETTINGS = {
   elapsedStyle: "hms",
   trigger: "-[t]"
 };
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function stringOr(value, fallback) {
+  return typeof value === "string" ? value : fallback;
+}
+function booleanOr(value, fallback) {
+  return typeof value === "boolean" ? value : fallback;
+}
+function styleOr(value, fallback) {
+  return value === "hms" || value === "auto" ? value : fallback;
+}
+function normalizeSettings(raw) {
+  const stored = isRecord(raw) ? raw : {};
+  const d = DEFAULT_SETTINGS;
+  return {
+    timeFormat: stringOr(stored.timeFormat, d.timeFormat),
+    prefix: stringOr(stored.prefix, d.prefix),
+    suffix: stringOr(stored.suffix, d.suffix),
+    useUTC: booleanOr(stored.useUTC, d.useUTC),
+    elapsedEnabled: booleanOr(stored.elapsedEnabled, d.elapsedEnabled),
+    elapsedStyle: styleOr(stored.elapsedStyle, d.elapsedStyle),
+    trigger: stringOr(stored.trigger, d.trigger)
+  };
+}
 
 // src/core/scan.ts
 function findPreviousTimestamp(lines, beforeLine, grammar) {
@@ -1227,8 +1252,7 @@ var LogTrackerPlugin = class extends import_obsidian2.Plugin {
     return this.grammar;
   }
   async loadSettings() {
-    const stored = await this.loadData();
-    this.settings = { ...DEFAULT_SETTINGS, ...stored != null ? stored : {} };
+    this.settings = normalizeSettings(await this.loadData());
     this.grammar = buildGrammar(this.settings);
   }
   async updateSettings(patch) {

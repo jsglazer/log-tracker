@@ -72,6 +72,20 @@ describe("elapsedMsBetween", () => {
 		).toBeNull();
 	});
 
+	it("returns null for a dated gap that goes backwards by less than a day", () => {
+		// Regression: the +24h rollover used to apply to dated formats too, so
+		// 09:00 -> 08:00 on the same date came back as 23 hours.
+		expect(
+			elapsedMsBetween("2026-09-07 - 09:00:00", "2026-09-07 - 08:00:00", FULL, false),
+		).toBeNull();
+		expect(
+			elapsedMsBetween("2026-09-08 - 00:10:00", "2026-09-07 - 23:50:00", FULL, false),
+		).toBeNull();
+		expect(
+			elapsedBetween("2026-09-07 - 09:00:00", "2026-09-07 - 08:00:00", FULL, false, "hms"),
+		).toBe("00:00:00");
+	});
+
 	it("returns null when the format carries no time of day", () => {
 		expect(elapsedMsBetween("2026-09-05", "2026-09-07", DATE_ONLY, false)).toBeNull();
 	});

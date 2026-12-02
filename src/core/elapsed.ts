@@ -59,7 +59,8 @@ function timeOfDayMs(hour: number, minute: number, second: number, ms: number): 
  *
  * Returns `null` when no meaningful comparison exists: an invalid format, a
  * format with no time-of-day component, a timestamp that fails strict parsing,
- * or a gap that stays negative after the single day-rollover correction.
+ * a negative gap between dated timestamps, or a date-less gap that stays
+ * negative after the single day-rollover correction.
  *
  * When the format carries no date, the comparison is made on time-of-day alone
  * rather than on the epoch values, because dayjs fills a missing date with the
@@ -86,10 +87,11 @@ export function elapsedMsBetween(
 		: timeOfDayMs(after.hour(), after.minute(), after.second(), after.millisecond()) -
 			timeOfDayMs(before.hour(), before.minute(), before.second(), before.millisecond());
 
-	if (delta < 0) {
-		// Assume forward progression: exactly one day is added back. A gap that
-		// is still negative afterwards is not a rollover, it is a timestamp
-		// edited out of order, and it degrades to zero rather than guessing.
+	if (delta < 0 && !compiled.hasDate) {
+		// No date in the format: assume forward progression across midnight and
+		// add exactly one day back. A dated format needs no such guess -- its
+		// epoch arithmetic already spans real day boundaries -- so a negative
+		// dated gap is a timestamp edited out of order and degrades to zero.
 		delta += MS_PER_DAY;
 	}
 	if (delta < 0 || !Number.isFinite(delta)) {

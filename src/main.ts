@@ -21,7 +21,7 @@ import {
 	offsetToPosition,
 } from "./core/audit";
 import { buildGrammar, type Grammar } from "./core/grammar";
-import { DEFAULT_SETTINGS, type LogTrackerSettings } from "./core/settings";
+import { DEFAULT_SETTINGS, type LogTrackerSettings, normalizeSettings } from "./core/settings";
 import { createStampFilter } from "./core/transaction-filter";
 import { LogTrackerSettingTab } from "./settings-tab";
 
@@ -66,8 +66,7 @@ export default class LogTrackerPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		const stored = (await this.loadData()) as Partial<LogTrackerSettings> | null;
-		this.settings = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+		this.settings = normalizeSettings(await this.loadData());
 		this.grammar = buildGrammar(this.settings);
 	}
 

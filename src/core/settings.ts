@@ -43,3 +43,41 @@ export const DEFAULT_SETTINGS: LogTrackerSettings = {
 	elapsedStyle: "hms",
 	trigger: "-[t]",
 };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function stringOr(value: unknown, fallback: string): string {
+	return typeof value === "string" ? value : fallback;
+}
+
+function booleanOr(value: unknown, fallback: boolean): boolean {
+	return typeof value === "boolean" ? value : fallback;
+}
+
+function styleOr(value: unknown, fallback: ElapsedStyle): ElapsedStyle {
+	return value === "hms" || value === "auto" ? value : fallback;
+}
+
+/**
+ * Build a well-typed settings object from whatever `loadData()` returned.
+ *
+ * Each field is checked on its own: a value of the wrong type (or an
+ * `elapsedStyle` outside the enum) falls back to its default, while the valid
+ * fields beside it are kept. Unknown keys are dropped, and a non-object input
+ * (`null`, an array, a string) yields the defaults.
+ */
+export function normalizeSettings(raw: unknown): LogTrackerSettings {
+	const stored = isRecord(raw) ? raw : {};
+	const d = DEFAULT_SETTINGS;
+	return {
+		timeFormat: stringOr(stored.timeFormat, d.timeFormat),
+		prefix: stringOr(stored.prefix, d.prefix),
+		suffix: stringOr(stored.suffix, d.suffix),
+		useUTC: booleanOr(stored.useUTC, d.useUTC),
+		elapsedEnabled: booleanOr(stored.elapsedEnabled, d.elapsedEnabled),
+		elapsedStyle: styleOr(stored.elapsedStyle, d.elapsedStyle),
+		trigger: stringOr(stored.trigger, d.trigger),
+	};
+}
