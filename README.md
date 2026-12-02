@@ -47,13 +47,13 @@ Pressing <kbd>Enter</kbd> at the end of a stamped bullet continues the log: the 
 | Elapsed stamp | on | Append the elapsed tag. |
 | Elapsed style | `HH:MM:SS` | `Auto` drops the hours group for gaps under an hour. |
 
-The settings tab shows a live preview of exactly what the next bullet will look like, redrawn as you type. An unusable format says so inline rather than failing silently.
+The settings tab shows a live preview of exactly what the next bullet will look like, redrawn as you type. An unusable format says so inline rather than failing silently. Saved settings are checked one field at a time when the plugin loads, so a hand-edited or corrupted `data.json` value falls back to its default without disturbing the others.
 
 ### Two things worth knowing about the format
 
 **The brackets are a separate setting, not part of the format.** dayjs reads square brackets in a format string as literal-escape syntax, so putting `[` and `]` in the format itself would print your tokens as literal text instead of a time. That is why the wrapper is its own prefix/suffix pair.
 
-**The default format includes a date and seconds on purpose.** Elapsed time needs seconds to be visible at all for short intervals, and a date to tell a real day boundary from a clock that merely wrapped around. If you choose a time-only format, the plugin still works: a backwards gap is read as a single crossing of midnight. If it is still backwards after that, or if the format has no time of day at all, the tag falls back to zero rather than showing a negative number.
+**The default format includes a date and seconds on purpose.** Elapsed time needs seconds to be visible at all for short intervals, and a date to tell a real day boundary from a clock that merely wrapped around. With a dated format the arithmetic is exact, so a stamp that is earlier than the one above it (an entry edited or pasted out of order) gets a zero tag rather than an invented overnight gap. If you choose a time-only format, the plugin still works: a backwards gap is read as a single crossing of midnight. If it is still backwards after that, or if the format has no time of day at all, the tag falls back to zero rather than showing a negative number.
 
 ## Installation
 
